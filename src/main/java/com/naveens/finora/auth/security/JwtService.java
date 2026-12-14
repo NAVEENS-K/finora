@@ -2,25 +2,28 @@ package com.naveens.finora.auth.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Date;
 
 @Service
 public class JwtService {
 
-    private static final String SECRECT_KEY =
-            "finora-super-secret-key-that-is-long-enough-for-hs256";
+    @Value("${app.jwt.secret}")
+    private String secret;
 
     private static final long EXPIRATION_TIME =
             1000*60*60;
 
     private SecretKey getSigningKey(){
-        return Keys.hmacShaKeyFor(
-                SECRECT_KEY.getBytes(StandardCharsets.UTF_8)
-        );
+
+        byte[] keyBytes = Base64.getDecoder().decode(secret);
+
+        return Keys.hmacShaKeyFor(keyBytes);
     }
 
     public String generateToken(Long userId, String email){

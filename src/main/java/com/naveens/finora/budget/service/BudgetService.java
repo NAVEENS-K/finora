@@ -13,7 +13,6 @@ import com.naveens.finora.exception.BudgetAlreadyExistsException;
 import com.naveens.finora.exception.BudgetNotFoundException;
 import com.naveens.finora.exception.CategoryNotFoundException;
 import com.naveens.finora.user.entity.User;
-import com.naveens.finora.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,7 +25,6 @@ public class BudgetService {
     private final BudgetMapper budgetMapper;
     private final BudgetRepository budgetRepository;
     private final CategoryRepository categoryRepository;
-    private final UserRepository userRepository;
     private final CurrentUserService currentUserService;
 
     private User getCurrentUser(){

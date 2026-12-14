@@ -8,7 +8,6 @@ import com.naveens.finora.dashboard.dto.DashboardResponseDto;
 import com.naveens.finora.expense.repository.ExpenseRepository;
 import com.naveens.finora.income.repository.IncomeRepository;
 import com.naveens.finora.user.entity.User;
-import com.naveens.finora.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +22,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class DashboardService {
 
-    private final UserRepository userRepository;
     private final IncomeRepository incomeRepository;
     private final BudgetRepository budgetRepository;
     private final ExpenseRepository expenseRepository;

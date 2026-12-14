@@ -12,7 +12,6 @@ import com.naveens.finora.expense.entity.Expense;
 import com.naveens.finora.expense.mapper.ExpenseMapper;
 import com.naveens.finora.expense.repository.ExpenseRepository;
 import com.naveens.finora.user.entity.User;
-import com.naveens.finora.user.repository.UserRepository;
 import lombok.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,7 +23,6 @@ public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final ExpenseMapper expenseMapper;
     private final CategoryRepository categoryRepository;
-    private final UserRepository userRepository;
     private final CurrentUserService currentUserService;
 
     private User getCurrentUser(){
