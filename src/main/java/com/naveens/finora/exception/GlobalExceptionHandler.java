@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
         ApiResponse<Void> response =
                 ApiResponse.<Void>builder()
                         .success(false)
-                        .message(e.getMessage())
+                        .message("Validation failed")
                         .errors(errors)
                         .build();
 
