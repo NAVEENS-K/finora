@@ -162,6 +162,21 @@ public class GlobalExceptionHandler {
                 .body(buildErrorResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(CategoryInUseException.class)
+    private ResponseEntity<ApiResponse<Void>> handleCategoryInUseException(CategoryInUseException e){
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(buildErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(IncomeSourceInUseException.class)
+    private ResponseEntity<ApiResponse<Void>> handleIncomeSourceInUseException(IncomeSourceInUseException e){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(buildErrorResponse(e.getMessage()));
+    }
+
     private ApiResponse<Void> buildErrorResponse(String message){
         return ApiResponse.<Void>builder()
                 .success(false)

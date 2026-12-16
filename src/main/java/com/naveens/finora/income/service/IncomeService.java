@@ -99,6 +99,8 @@ public void deleteIncome(Long id){
         Income income = incomeRepository.findByIdAndUserId(id, user.getId())
                 .orElseThrow(()-> new IncomeNotFoundException("Income Not found."));
 
+
+
         incomeRepository.delete(income);
 
 }

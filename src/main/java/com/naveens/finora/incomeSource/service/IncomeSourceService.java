@@ -2,7 +2,9 @@ package com.naveens.finora.incomeSource.service;
 
 import com.naveens.finora.auth.service.CurrentUserService;
 import com.naveens.finora.exception.IncomeSourceAlreadyExistsException;
+import com.naveens.finora.exception.IncomeSourceInUseException;
 import com.naveens.finora.exception.IncomeSourceNotFoundException;
+import com.naveens.finora.income.repository.IncomeRepository;
 import com.naveens.finora.incomeSource.dto.request.CreateIncomeSourceRequestDto;
 import com.naveens.finora.incomeSource.dto.response.IncomeSourceResponseDto;
 import com.naveens.finora.incomeSource.entity.IncomeSource;
@@ -19,12 +21,14 @@ public class IncomeSourceService {
     private final IncomeSourceRepository incomeSourceRepository;
     private final IncomeSourceMapper incomeSourceMapper;
     private final CurrentUserService currentUserService;
+    private final IncomeRepository incomeRepository;
 
-    public IncomeSourceService(IncomeSourceRepository incomeSourceRepository, IncomeSourceMapper incomeSourceMapper, CurrentUserService currentUserService){
+    public IncomeSourceService(IncomeSourceRepository incomeSourceRepository, IncomeSourceMapper incomeSourceMapper, CurrentUserService currentUserService, IncomeRepository incomeRepository){
 
         this.incomeSourceRepository = incomeSourceRepository;
         this.incomeSourceMapper = incomeSourceMapper;
         this.currentUserService = currentUserService;
+        this.incomeRepository = incomeRepository;
     }
 
     private User getCurrentUser(){
@@ -91,6 +95,10 @@ public class IncomeSourceService {
 
         IncomeSource incomeSource = incomeSourceRepository.findByIdAndUserId(id, user.getId())
                 .orElseThrow(()-> new IncomeSourceNotFoundException("Income source not found."));
+
+        if(incomeRepository.existsByIncomeSourceId(id)){
+            throw new IncomeSourceInUseException("Income source cannot be deleted because it is used by income records.");
+        }
 
         incomeSourceRepository.delete(incomeSource);
     }

@@ -10,7 +10,6 @@ import com.naveens.finora.exception.InvalidCredentialsException;
 import com.naveens.finora.user.entity.User;
 import com.naveens.finora.user.mapper.UserMapper;
 import com.naveens.finora.user.repository.UserRepository;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,13 +42,7 @@ public class AuthService {
 
             user.setPassword(encodedPassword);
 
-            User savedUser;
-
-            try {
-                savedUser = userRepository.saveAndFlush(user);
-            } catch (DataIntegrityViolationException e){
-                throw new EmailAlreadyExistsException("Email Already Exists.");
-            }
+            User savedUser = userRepository.saveAndFlush(user);
 
             return userMapper.toResponse(savedUser);
     }

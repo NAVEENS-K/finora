@@ -47,5 +47,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     Optional<Expense> findByIdAndUserId(Long id, Long userId);
 
+    boolean existsByCategoryId(Long categoryId);
 
 }

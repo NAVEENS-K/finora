@@ -1,15 +1,17 @@
 package com.naveens.finora.category.service;
 
 import com.naveens.finora.auth.service.CurrentUserService;
+import com.naveens.finora.budget.repository.BudgetRepository;
 import com.naveens.finora.category.dto.request.CreateCategoryRequestDto;
 import com.naveens.finora.category.dto.response.CategoryResponseDto;
 import com.naveens.finora.category.entity.Category;
 import com.naveens.finora.category.mapper.CategoryMapper;
 import com.naveens.finora.category.repository.CategoryRepository;
 import com.naveens.finora.exception.CategoryAlreadyExistsException;
+import com.naveens.finora.exception.CategoryInUseException;
 import com.naveens.finora.exception.CategoryNotFoundException;
+import com.naveens.finora.expense.repository.ExpenseRepository;
 import com.naveens.finora.user.entity.User;
-import com.naveens.finora.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,15 +20,17 @@ import java.util.List;
 @Service
 public class CategoryService {
     private final CategoryRepository categoryRepository;
-
     private final CategoryMapper categoryMapper;
     private final CurrentUserService currentUserService;
+    private final ExpenseRepository expenseRepository;
+    private final BudgetRepository budgetRepository;
 
-    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper, CurrentUserService currentUserService){
+    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper, CurrentUserService currentUserService, ExpenseRepository expenseRepository, BudgetRepository budgetRepository){
         this.categoryRepository = categoryRepository;
         this.categoryMapper = categoryMapper;
         this.currentUserService = currentUserService;
-
+        this.budgetRepository = budgetRepository;
+        this.expenseRepository = expenseRepository;
 
     }
 
@@ -93,6 +97,13 @@ public class CategoryService {
 
         Category category = categoryRepository.findByIdAndUserId(id, user.getId())
                         .orElseThrow(()-> new CategoryNotFoundException("Category not found."));
+
+        boolean hasExpenses = expenseRepository.existsByCategoryId(id);
+        boolean hasBudgets = budgetRepository.existsByCategoryId(id);
+
+        if(hasExpenses || hasBudgets){
+            throw new CategoryInUseException("Category cannot be deleted because it is used by expenses or budgets");
+        }
         categoryRepository.delete(category);
     }
 }
