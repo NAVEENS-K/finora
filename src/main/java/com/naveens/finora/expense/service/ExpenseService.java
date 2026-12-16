@@ -16,6 +16,7 @@ import lombok.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,7 @@ public class ExpenseService {
         return currentUserService.getCurrentUser();
     }
 
+    @Transactional
     private Category resolveCategory(User user, Long categoryId){
         if(categoryId!=null){
             return categoryRepository.findByIdAndUserId(categoryId, user.getId())
@@ -44,6 +46,7 @@ public class ExpenseService {
                 });
     }
 
+    @Transactional
     public ExpenseResponseDto createExpense(CreateExpenseRequestDto request){
         User user = getCurrentUser();
 
@@ -59,6 +62,7 @@ public class ExpenseService {
         return expenseMapper.toResponse(savedExpense);
     }
 
+    @Transactional(readOnly = true)
     public Page<ExpenseResponseDto> getAllExpenses(Pageable pageable){
         User user = getCurrentUser();
 
@@ -68,6 +72,7 @@ public class ExpenseService {
         return expenses.map(expenseMapper::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public ExpenseResponseDto getExpenseById(Long id){
         User user = getCurrentUser();
 
@@ -78,6 +83,7 @@ public class ExpenseService {
         return expenseMapper.toResponse(expense);
     }
 
+    @Transactional
     public ExpenseResponseDto updateExpense(Long id, CreateExpenseRequestDto request){
         User user = getCurrentUser();
 
@@ -95,6 +101,7 @@ public class ExpenseService {
         return expenseMapper.toResponse(updatedExpense);
     }
 
+    @Transactional
     public void deleteExpense(Long id){
         User user = getCurrentUser();
 

@@ -52,6 +52,7 @@ public class IncomeService {
         return incomeMapper.toResponse(savedIncome);
     }
 
+    @Transactional(readOnly = true)
     public Page<IncomeResponseDto> getAll(Pageable pageable){
         User user = getCurrentUser();
 
@@ -60,6 +61,7 @@ public class IncomeService {
         return incomes.map(incomeMapper::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public IncomeResponseDto getById(Long id){
         User user = getCurrentUser();
 

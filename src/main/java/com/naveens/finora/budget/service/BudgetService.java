@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class BudgetService {
         return currentUserService.getCurrentUser();
     }
 
+    @Transactional
     public BudgetResponseDto createBudget(CreateBudgetRequestDto request){
         User user = getCurrentUser();
 
@@ -52,6 +54,7 @@ public class BudgetService {
         return budgetMapper.toResponse(savedBudget);
     }
 
+    @Transactional(readOnly = true)
     public Page<BudgetResponseDto> getAllBudgets(Pageable pageable){
         User user = getCurrentUser();
 
@@ -60,6 +63,7 @@ public class BudgetService {
         return budgets.map(budgetMapper::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public BudgetResponseDto getBudgetById(Long id){
         User user = getCurrentUser();
 
@@ -69,6 +73,7 @@ public class BudgetService {
         return budgetMapper.toResponse(budget);
     }
 
+    @Transactional
     public BudgetResponseDto updateBudgetById(Long id, CreateBudgetRequestDto request){
         User user = getCurrentUser();
 
@@ -94,6 +99,7 @@ public class BudgetService {
         return budgetMapper.toResponse(updatedbudget);
     }
 
+    @Transactional
     public void deleteBudgetById(Long id){
         User user = getCurrentUser();
 

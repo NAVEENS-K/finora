@@ -148,7 +148,19 @@ public class GlobalExceptionHandler {
                     .body(response);
         }
 
+    @ExceptionHandler( UnauthorizedException.class )
+    private ResponseEntity<ApiResponse<Void>> handleUnauthorizedException(UnauthorizedException e){
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(buildErrorResponse(e.getMessage()));
+    }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    private ResponseEntity<ApiResponse<Void>> handleResourceNotFoundException(ResourceNotFoundException e){
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(buildErrorResponse(e.getMessage()));
+    }
 
     private ApiResponse<Void> buildErrorResponse(String message){
         return ApiResponse.<Void>builder()

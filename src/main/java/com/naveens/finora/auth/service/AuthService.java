@@ -13,6 +13,7 @@ import com.naveens.finora.user.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -28,7 +29,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
-
+    @Transactional
     public UserResponseDto register(RegisterRequestDto request){
         boolean emailExists = userRepository.existsByEmail(request.getEmail());
         if(emailExists) {
@@ -52,7 +53,7 @@ public class AuthService {
 
             return userMapper.toResponse(savedUser);
     }
-
+    @Transactional(readOnly = true)
     public LoginResponseDto login(LoginRequestDto request){
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(()-> new InvalidCredentialsException("Invalid email or password."));

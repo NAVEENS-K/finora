@@ -10,6 +10,7 @@ import com.naveens.finora.incomeSource.mapper.IncomeSourceMapper;
 import com.naveens.finora.incomeSource.repository.IncomeSourceRepository;
 import com.naveens.finora.user.entity.User;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class IncomeSourceService {
         return currentUserService.getCurrentUser();
     }
 
+    @Transactional
     public IncomeSourceResponseDto create(CreateIncomeSourceRequestDto request){
         User user = getCurrentUser();
 
@@ -43,6 +45,7 @@ public class IncomeSourceService {
         return incomeSourceMapper.toResponse(savedIncomeSource);
     }
 
+    @Transactional(readOnly = true)
     public List<IncomeSourceResponseDto> getAllIncomeSources(){
         User user = getCurrentUser();
 
@@ -52,6 +55,8 @@ public class IncomeSourceService {
                 .map(incomeSourceMapper::toResponse)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
     public IncomeSourceResponseDto getIncomeSourceById(Long id){
         User user = getCurrentUser();
         IncomeSource incomeSource = incomeSourceRepository.findByIdAndUserId(id, user.getId())
@@ -60,6 +65,7 @@ public class IncomeSourceService {
         return incomeSourceMapper.toResponse(incomeSource);
     }
 
+    @Transactional
     public IncomeSourceResponseDto updateIncomeSource(Long id,CreateIncomeSourceRequestDto request){
         User user = getCurrentUser();
 
@@ -79,6 +85,7 @@ public class IncomeSourceService {
         return incomeSourceMapper.toResponse(updatedIncomeSource);
     }
 
+    @Transactional
     public void deleteIncomeSource(Long id){
         User user = getCurrentUser();
 

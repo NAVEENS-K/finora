@@ -10,6 +10,7 @@ import com.naveens.finora.income.repository.IncomeRepository;
 import com.naveens.finora.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -31,6 +32,7 @@ public class DashboardService {
         return currentUserService.getCurrentUser();
     }
 
+    @Transactional(readOnly = true)
     private List<CategoryExpenseResponseDto> getCategoryExpenseSummary(
             User user,
             LocalDate startDate,
@@ -81,6 +83,7 @@ public class DashboardService {
                         }).toList();
     }
 
+    @Transactional(readOnly = true)
     public DashboardResponseDto getDashboard(Integer month, Integer year){
         User user = getCurrentUser();
 

@@ -11,6 +11,7 @@ import com.naveens.finora.exception.CategoryNotFoundException;
 import com.naveens.finora.user.entity.User;
 import com.naveens.finora.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -33,6 +34,7 @@ public class CategoryService {
         return currentUserService.getCurrentUser();
     }
 
+    @Transactional
     public CategoryResponseDto create(CreateCategoryRequestDto request){
         User user = getCurrentUser();
 
@@ -46,6 +48,7 @@ public class CategoryService {
         return categoryMapper.toResponse(savedCategory);
     }
 
+    @Transactional(readOnly = true)
     public List<CategoryResponseDto> getAllCategories(){
         User user = getCurrentUser();
 
@@ -56,7 +59,7 @@ public class CategoryService {
                 .toList();
 
     }
-
+@Transactional(readOnly = true)
     public CategoryResponseDto getCategoryById(Long id){
 
         User user = getCurrentUser();
@@ -65,7 +68,7 @@ public class CategoryService {
                 .orElseThrow(()-> new CategoryNotFoundException("Category not found."));
         return categoryMapper.toResponse(category);
     }
-
+    @Transactional
     public CategoryResponseDto updateCategory(Long id, CreateCategoryRequestDto request){
         User user = getCurrentUser();
 
@@ -83,6 +86,7 @@ public class CategoryService {
         return categoryMapper.toResponse(updatedCategory);
     }
 
+    @Transactional
     public void deleteCategory(Long id){
 
         User user = getCurrentUser();
