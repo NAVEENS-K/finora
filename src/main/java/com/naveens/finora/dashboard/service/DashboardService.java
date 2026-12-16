@@ -28,7 +28,7 @@ public class DashboardService {
     private final CurrentUserService currentUserService;
 
     private User getCurrentUser(){
-        return currentUserService.getCurrectUser();
+        return currentUserService.getCurrentUser();
     }
 
     private List<CategoryExpenseResponseDto> getCategoryExpenseSummary(

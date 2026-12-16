@@ -28,7 +28,7 @@ public class BudgetService {
     private final CurrentUserService currentUserService;
 
     private User getCurrentUser(){
-        return currentUserService.getCurrectUser();
+        return currentUserService.getCurrentUser();
     }
 
     public BudgetResponseDto createBudget(CreateBudgetRequestDto request){
@@ -73,7 +73,7 @@ public class BudgetService {
         User user = getCurrentUser();
 
         Budget budget = budgetRepository.findByIdAndUserId(id, user.getId())
-                .orElseThrow(()-> new RuntimeException("Budget not found."));
+                .orElseThrow(()-> new BudgetNotFoundException("Budget not found."));
 
         Category category = categoryRepository.findByIdAndUserId(request.getCategoryId(), user.getId())
                 .orElseThrow(()-> new CategoryNotFoundException("Category not found."));

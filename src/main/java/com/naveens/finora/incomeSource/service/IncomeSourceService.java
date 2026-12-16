@@ -27,7 +27,7 @@ public class IncomeSourceService {
     }
 
     private User getCurrentUser(){
-        return currentUserService.getCurrectUser();
+        return currentUserService.getCurrentUser();
     }
 
     public IncomeSourceResponseDto create(CreateIncomeSourceRequestDto request){
@@ -54,12 +54,8 @@ public class IncomeSourceService {
     }
     public IncomeSourceResponseDto getIncomeSourceById(Long id){
         User user = getCurrentUser();
-        IncomeSource incomeSource = incomeSourceRepository.findById(id)
-                .orElseThrow(() -> new IncomeSourceNotFoundException("Income source Not found."));
-
-        if(!incomeSource.getUser().getId().equals(user.getId())){
-            throw new IncomeSourceNotFoundException("Income Source not found.");
-        }
+        IncomeSource incomeSource = incomeSourceRepository.findByIdAndUserId(id, user.getId())
+                .orElseThrow(()-> new IncomeSourceNotFoundException("Income source not found."));
 
         return incomeSourceMapper.toResponse(incomeSource);
     }
@@ -67,15 +63,12 @@ public class IncomeSourceService {
     public IncomeSourceResponseDto updateIncomeSource(Long id,CreateIncomeSourceRequestDto request){
         User user = getCurrentUser();
 
-        IncomeSource incomeSource = incomeSourceRepository.findById(id)
-                .orElseThrow(() -> new IncomeSourceNotFoundException("income source not found."));
+        IncomeSource incomeSource = incomeSourceRepository.findByIdAndUserId(id, user.getId())
+                .orElseThrow(()-> new IncomeSourceNotFoundException("Income source not found."));
 
-        if(!incomeSource.getUser().getId().equals(user.getId())){
-            throw new IncomeSourceNotFoundException("income source not found.");
-        }
 
         if(incomeSourceRepository.existsByUserIdAndNameAndIdNot(user.getId(), request.getName(),id)){
-            throw new IncomeSourceNotFoundException("income source already exists.");
+            throw new IncomeSourceAlreadyExistsException("Income source already exists.");
         }
 
         incomeSource.setName(request.getName());
@@ -89,12 +82,9 @@ public class IncomeSourceService {
     public void deleteIncomeSource(Long id){
         User user = getCurrentUser();
 
-        IncomeSource incomeSource = incomeSourceRepository.findById(id)
-                .orElseThrow(()-> new IncomeSourceNotFoundException("income source not found"));
+        IncomeSource incomeSource = incomeSourceRepository.findByIdAndUserId(id, user.getId())
+                .orElseThrow(()-> new IncomeSourceNotFoundException("Income source not found."));
 
-        if(!incomeSource.getUser().getId().equals(user.getId())){
-            throw new IncomeSourceNotFoundException("income source not found.");
-        }
         incomeSourceRepository.delete(incomeSource);
     }
 }

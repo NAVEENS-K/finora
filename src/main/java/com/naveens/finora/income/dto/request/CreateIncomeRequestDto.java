@@ -19,7 +19,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class CreateIncomeRequestDto {
 
-    @NotNull
+    @NotNull(message = "Amount is required.")
     @DecimalMin(value = "0", inclusive = false, message = "Amount must be greater than 0")
     private BigDecimal amount;
 

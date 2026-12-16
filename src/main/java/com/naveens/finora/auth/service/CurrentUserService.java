@@ -15,7 +15,7 @@ public class CurrentUserService {
 
     private final UserRepository userRepository;
 
-    public User getCurrectUser(){
+    public User getCurrentUser(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if(authentication == null || !authentication.isAuthenticated()){

@@ -20,19 +20,17 @@ public class CategoryService {
 
     private final CategoryMapper categoryMapper;
     private final CurrentUserService currentUserService;
-    private final UserRepository userRepository;
 
-    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper, UserRepository userRepository, CurrentUserService currentUserService){
+    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper, CurrentUserService currentUserService){
         this.categoryRepository = categoryRepository;
         this.categoryMapper = categoryMapper;
-        this.userRepository = userRepository;
         this.currentUserService = currentUserService;
 
 
     }
 
     private User getCurrentUser(){
-        return currentUserService.getCurrectUser();
+        return currentUserService.getCurrentUser();
     }
 
     public CategoryResponseDto create(CreateCategoryRequestDto request){
@@ -63,22 +61,17 @@ public class CategoryService {
 
         User user = getCurrentUser();
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException("Category not found"));
-        if(!category.getUser().getId().equals(user.getId())){
-            throw new CategoryNotFoundException("Category not found.");
-        }
+        Category category = categoryRepository.findByIdAndUserId(id, user.getId())
+                .orElseThrow(()-> new CategoryNotFoundException("Category not found."));
         return categoryMapper.toResponse(category);
     }
 
     public CategoryResponseDto updateCategory(Long id, CreateCategoryRequestDto request){
         User user = getCurrentUser();
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(()-> new CategoryNotFoundException("Category not found."));
-        if(!category.getUser().getId().equals(user.getId())){
-            throw new CategoryNotFoundException("Category not found.");
-        }
+        Category category = categoryRepository.findByIdAndUserId(id, user.getId())
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found."));
+
         if(categoryRepository.existsByUserIdAndNameAndIdNot(user.getId(), request.getName(), id)){
             throw new CategoryAlreadyExistsException("Category already exists.");
         }
@@ -94,12 +87,8 @@ public class CategoryService {
 
         User user = getCurrentUser();
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(()-> new CategoryNotFoundException("Category not found"));
-
-        if(!category.getUser().getId().equals(user.getId())){
-            throw new CategoryNotFoundException("Category not found.");
-        }
+        Category category = categoryRepository.findByIdAndUserId(id, user.getId())
+                        .orElseThrow(()-> new CategoryNotFoundException("Category not found."));
         categoryRepository.delete(category);
     }
 }

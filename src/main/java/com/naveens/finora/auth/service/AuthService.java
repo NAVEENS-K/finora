@@ -6,9 +6,11 @@ import com.naveens.finora.auth.dto.response.UserResponseDto;
 import com.naveens.finora.auth.dto.request.RegisterRequestDto;
 import com.naveens.finora.auth.security.JwtService;
 import com.naveens.finora.exception.EmailAlreadyExistsException;
+import com.naveens.finora.exception.InvalidCredentialsException;
 import com.naveens.finora.user.entity.User;
 import com.naveens.finora.user.mapper.UserMapper;
 import com.naveens.finora.user.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -40,19 +42,25 @@ public class AuthService {
 
             user.setPassword(encodedPassword);
 
-            User savedUser = userRepository.save(user);
+            User savedUser;
+
+            try {
+                savedUser = userRepository.saveAndFlush(user);
+            } catch (DataIntegrityViolationException e){
+                throw new EmailAlreadyExistsException("Email Already Exists.");
+            }
 
             return userMapper.toResponse(savedUser);
     }
 
     public LoginResponseDto login(LoginRequestDto request){
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(()-> new RuntimeException("Invalid email or password."));
+                .orElseThrow(()-> new InvalidCredentialsException("Invalid email or password."));
 
         boolean passwordMatches = passwordEncoder.matches(request.getPassword(), user.getPassword());
 
         if(!passwordMatches){
-            throw new RuntimeException("Invalid email or password.");
+            throw new InvalidCredentialsException("Invalid email or password.");
         }
 
         String token = jwtService.generateToken(user.getId(), user.getEmail());

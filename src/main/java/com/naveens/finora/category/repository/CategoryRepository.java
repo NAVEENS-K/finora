@@ -1,7 +1,6 @@
 package com.naveens.finora.category.repository;
 
 import com.naveens.finora.category.entity.Category;
-import com.naveens.finora.expense.entity.Expense;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

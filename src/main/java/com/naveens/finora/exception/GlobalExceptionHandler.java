@@ -1,6 +1,7 @@
 package com.naveens.finora.exception;
 
 import com.naveens.finora.common.response.ApiResponse;
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -118,6 +119,36 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(buildErrorResponse(e.getMessage()));
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidCredentialsException(InvalidCredentialsException e){
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(buildErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+        public ResponseEntity<ApiResponse<Void>> handleConstraintViolationException(
+                ConstraintViolationException e
+                ){
+            List<String> errors = e.getConstraintViolations()
+                    .stream()
+                    .map(error -> error.getPropertyPath() + ": "+ error.getMessage())
+                    .toList();
+
+            ApiResponse<Void> response = ApiResponse.<Void>builder()
+                    .success(false)
+                    .message("Validation failed")
+                    .data(null)
+                    .errors(errors)
+                    .build();
+
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(response);
+        }
+
+
 
     private ApiResponse<Void> buildErrorResponse(String message){
         return ApiResponse.<Void>builder()

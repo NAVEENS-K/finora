@@ -13,10 +13,10 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CreateCategoryRequestDto {
     @NotBlank(message = "Category name is required.")
-    @Size(max = 100, message= "Category name not more then 100 words.")
+    @Size(max = 100, message= "Category name cannot exceed 100 words.")
     private String name;
 
-    @Size(max = 100, message = "Category description is not more than 100 words.")
-    private String Description;
+    @Size(max = 255, message = "Category description is not more than 255 words.")
+    private String description;
 
 }

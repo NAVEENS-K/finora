@@ -26,7 +26,7 @@ public class ExpenseService {
     private final CurrentUserService currentUserService;
 
     private User getCurrentUser(){
-        return currentUserService.getCurrectUser();
+        return currentUserService.getCurrentUser();
     }
 
     private Category resolveCategory(User user, Long categoryId){

@@ -31,7 +31,7 @@ public class IncomeService {
     }
 
     private User getCurrentUser(){
-        return currentUserService.getCurrectUser();
+        return currentUserService.getCurrentUser();
     }
 
     @Transactional
