@@ -1,17 +1,17 @@
 # Finora — Personal Finance Management API
 
-\<p align="center">
-&#x20; \<strong>A secure, user-scoped personal finance management backend built with Java and Spring Boot.\</strong>
-\</p>
+<p align="center">
+  <strong>A secure, user-scoped personal finance management backend built with Java and Spring Boot.</strong>
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Java-21-orange?logo=openjdk](https://img.shields.io/badge/Java-21-orange?logo=openjdk)" alt="Java 21">
-&#x20; \<img src="[https://img.shields.io/badge/Spring%20Boot-3.5.15-6DB33F?logo=springboot](https://img.shields.io/badge/Spring%20Boot-3.5.15-6DB33F?logo=springboot)" alt="Spring Boot">
-&#x20; \<img src="[https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql](https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql)" alt="MySQL">
-&#x20; \<img src="[https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven](https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven)" alt="Maven">
-&#x20; \<img src="[https://img.shields.io/badge/API-REST-blue](https://img.shields.io/badge/API-REST-blue)" alt="REST API">
-&#x20; \<img src="[https://img.shields.io/badge/Authentication-JWT-black](https://img.shields.io/badge/Authentication-JWT-black)" alt="JWT">
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk" alt="Java 21">
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.15-6DB33F?logo=springboot" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql" alt="MySQL">
+  <img src="https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven" alt="Maven">
+  <img src="https://img.shields.io/badge/API-REST-blue" alt="REST API">
+  <img src="https://img.shields.io/badge/Authentication-JWT-black" alt="JWT">
+</p>
 
 ---
 
