@@ -17,13 +17,13 @@
 
 ## Overview
 
-Finora is a backend application designed to help users manage their personal finances through a structured REST API.
+Finora is a personal finance management backend designed to help users manage their financial activities through a structured REST API.
 
 It provides functionality for tracking income and expenses, organizing financial categories, managing monthly budgets, and retrieving financial summaries through a dashboard.
 
 The application follows a layered architecture using Spring Boot, Spring Data JPA, Spring Security, and MySQL. It uses JWT-based authentication and user-scoped data access to ensure that authenticated users can access only their own financial records.
 
-Finora is being developed with an emphasis on backend engineering fundamentals, database integrity, secure API design, and maintainable application architecture.
+Finora focuses on backend engineering fundamentals, database integrity, secure API design, and maintainable application architecture.
 
 ## Features
 
@@ -33,27 +33,19 @@ Finora is being developed with an emphasis on backend engineering fundamentals, 
 - JWT-based authentication.
 - Stateless authentication using Spring Security.
 - Protected API endpoints.
-- Authenticated user resolution.
+- BCrypt password hashing.
 - User-scoped data access.
 
 ### Income Management
 
-- Create income records.
-- Retrieve income records.
-- Retrieve individual income records.
-- Update income records.
-- Delete income records.
+- Create, retrieve, update, and delete income records.
 - Associate income records with income sources.
 - Filter income by date range and income source.
 - Paginated and sortable income retrieval.
 
 ### Expense Management
 
-- Create expense records.
-- Retrieve expense records.
-- Retrieve individual expense records.
-- Update expense records.
-- Delete expense records.
+- Create, retrieve, update, and delete expense records.
 - Associate expenses with categories.
 - Filter expenses by date range and category.
 - Paginated and sortable expense retrieval.
@@ -73,8 +65,7 @@ Finora is being developed with an emphasis on backend engineering fundamentals, 
 ### Budget Management
 
 - Create monthly budgets for categories.
-- Retrieve budget records.
-- Update and delete budgets.
+- Retrieve, update, and delete budget records.
 - Filter budgets by year, month, and category.
 - Paginated and sortable budget retrieval.
 - Calculate budget utilization and remaining amounts.
@@ -105,22 +96,21 @@ Finora is being developed with an emphasis on backend engineering fundamentals, 
 
 ## Technology Stack
 
-| Technology         | Purpose                          |
-| ------------------ | -------------------------------- |
-| Java 21            | Primary programming language     |
-| Spring Boot 3.5.15 | Backend application framework    |
-| Spring Web         | REST API development             |
-| Spring Security    | Authentication and authorization |
-| Spring Data JPA    | Database access and persistence  |
-| Hibernate          | ORM                              |
-| MySQL              | Relational database              |
-| Flyway             | Database schema migrations       |
-| JJWT 0.12.6        | JWT generation and validation    |
-| Jakarta Validation | Request validation               |
-| Lombok             | Boilerplate reduction            |
-| Maven              | Dependency and build management  |
-| JUnit 5            | Automated testing                |
-| Mockito            | Mocking dependencies in tests    |
+| Technology | Purpose |
+|---|---|
+| Java 21 | Primary programming language |
+| Spring Boot 3.5.15 | Backend application framework |
+| Spring Web | REST API development |
+| Spring Security | Authentication and authorization |
+| Spring Data JPA | Database access and persistence |
+| Hibernate | ORM |
+| MySQL | Relational database |
+| Flyway | Database schema migrations |
+| JJWT 0.12.6 | JWT generation and validation |
+| Jakarta Validation | Request validation |
+| Lombok | Boilerplate reduction |
+| Maven | Dependency and build management |
+| Spring Boot Starter Test | Automated testing dependencies |
 
 ## Architecture
 
@@ -129,31 +119,30 @@ Finora follows a layered backend architecture that separates HTTP handling, busi
 ### Request Flow
 
 ```text
-                  Client
-                    |
-                    v
+                 Client
+                   |
+                   v
+          Spring Security Filter Chain
+                   |
+                   v
+          JWT Authentication Filter
+                   |
+                   v
               REST Controller
-                    |
-                    v
-            Spring Security Filter
-                    |
-              JWT Validation
-                    |
-                    v
+                   |
+                   v
                 Service
-                    |
-             Business Logic
-                    |
-                    v
+                   |
+                   v
               Repository
-                    |
-                    v
-                  MySQL
-                    |
-                    v
-              Response DTO
-                    |
-                    v
+                   |
+                   v
+                MySQL
+                   |
+                   v
+             Response DTO
+                   |
+                   v
                 Client
 ```
 
@@ -162,7 +151,6 @@ Finora follows a layered backend architecture that separates HTTP handling, busi
 **Controller Layer**
 
 Responsible for:
-
 - Handling HTTP requests.
 - Validating incoming request data.
 - Calling service methods.
@@ -171,7 +159,6 @@ Responsible for:
 **Service Layer**
 
 Responsible for:
-
 - Implementing business rules.
 - Managing application workflows.
 - Enforcing user ownership.
@@ -181,7 +168,6 @@ Responsible for:
 **Repository Layer**
 
 Responsible for:
-
 - Database operations.
 - Entity retrieval and persistence.
 - Filtering and aggregation queries.
@@ -190,7 +176,6 @@ Responsible for:
 **Security Layer**
 
 Responsible for:
-
 - JWT authentication.
 - Authentication context management.
 - Stateless request security.
@@ -199,7 +184,6 @@ Responsible for:
 **Exception Layer**
 
 Responsible for:
-
 - Centralized exception handling.
 - Consistent error responses.
 - Validation error handling.
@@ -213,29 +197,50 @@ Responsible for:
 The application is organized by business domain.
 
 ```text
-src/
-├── main/
-│   ├── java/
-│   │   └── com/naveens/finora/
-│   │       ├── auth/
-│   │       ├── user/
-│   │       ├── category/
-│   │       ├── income/
-│   │       ├── income_source/
-│   │       ├── expense/
-│   │       ├── budget/
-│   │       ├── dashboard/
-│   │       ├── common/
-│   │       ├── config/
-│   │       └── exception/
-│   │
-│   └── resources/
-│       ├── db/
-│       │   └── migration/
-│       └── application.properties/
+finora/
 │
-└── test/
-    └── java/
+├── .github/
+│
+├── docs/
+│   ├── architecture.md
+│   ├── database-schema.md
+│   ├── api-documentation.md
+│   └── setup-and-configuration.md
+│
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/naveens/finora/
+│   │   │       ├── auth/
+│   │   │       ├── user/
+│   │   │       ├── category/
+│   │   │       ├── income/
+│   │   │       ├── income_source/
+│   │   │       ├── expense/
+│   │   │       ├── budget/
+│   │   │       ├── dashboard/
+│   │   │       ├── common/
+│   │   │       ├── config/
+│   │   │       └── exception/
+│   │   │
+│   │   └── resources/
+│   │       ├── db/
+│   │       │   └── migration/
+│   │       └── application.properties
+│   │
+│   └── test/
+│       └── java/
+│
+├── .gitignore
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+├── SECURITY.md
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
 ```
 
 Each business module maintains its relevant components, such as controllers, services, repositories, entities, and DTOs.
@@ -257,23 +262,6 @@ The main business entities include:
 
 ### Entity Relationships
 
-```text
-                  User
-                   |
-          +--------+--------+
-          |        |        |
-          v        v        v
-       Category  Income   Income Source
-          |        ^        ^
-          |        |        |
-          |        +--------+
-          |
-       +--+----------------+
-       |                   |
-       v                   v
-    Expense              Budget
-```
-
 Conceptually:
 
 - A user owns their categories, income sources, income records, expenses, and budgets.
@@ -281,6 +269,8 @@ Conceptually:
 - Expense records reference categories.
 - Budgets reference categories.
 - User ownership is enforced through application-level checks and relational database constraints.
+
+For a detailed explanation, see [Database Schema](docs/database-schema.md).
 
 ### Database Migrations
 
@@ -292,7 +282,7 @@ Hibernate is configured with:
 spring.jpa.hibernate.ddl-auto=validate
 ```
 
-This allows Hibernate to validate the database schema without automatically generating or modifying the schema.
+This allows Hibernate to validate the database schema without automatically generating or modifying it.
 
 ---
 
@@ -302,20 +292,20 @@ All application endpoints use the `/api/v1` prefix.
 
 ### Authentication
 
-| Method | Endpoint                | Description         | Authentication |
-| ------ | ----------------------- | ------------------- | -------------- |
-| POST   | `/api/v1/auth/register` | Register a user     | Public         |
-| POST   | `/api/v1/auth/login`    | Authenticate a user | Public         |
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/api/v1/auth/register` | Register a user | Public |
+| POST | `/api/v1/auth/login` | Authenticate a user | Public |
 
 ### Expenses
 
-| Method | Endpoint                | Description         |
-| ------ | ----------------------- | ------------------- |
-| POST   | `/api/v1/expenses`      | Create an expense   |
-| GET    | `/api/v1/expenses`      | Retrieve expenses   |
-| GET    | `/api/v1/expenses/{id}` | Retrieve an expense |
-| PUT    | `/api/v1/expenses/{id}` | Update an expense   |
-| DELETE | `/api/v1/expenses/{id}` | Delete an expense   |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/expenses` | Create an expense |
+| GET | `/api/v1/expenses` | Retrieve expenses |
+| GET | `/api/v1/expenses/{id}` | Retrieve an expense |
+| PUT | `/api/v1/expenses/{id}` | Update an expense |
+| DELETE | `/api/v1/expenses/{id}` | Delete an expense |
 
 Supported filters:
 
@@ -325,13 +315,13 @@ Supported filters:
 
 ### Income
 
-| Method | Endpoint               | Description               |
-| ------ | ---------------------- | ------------------------- |
-| POST   | `/api/v1/incomes`      | Create income             |
-| GET    | `/api/v1/incomes`      | Retrieve income records   |
-| GET    | `/api/v1/incomes/{id}` | Retrieve an income record |
-| PUT    | `/api/v1/incomes/{id}` | Update an income record   |
-| DELETE | `/api/v1/incomes/{id}` | Delete an income record   |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/incomes` | Create income |
+| GET | `/api/v1/incomes` | Retrieve income records |
+| GET | `/api/v1/incomes/{id}` | Retrieve an income record |
+| PUT | `/api/v1/incomes/{id}` | Update an income record |
+| DELETE | `/api/v1/incomes/{id}` | Delete an income record |
 
 Supported filters:
 
@@ -341,13 +331,13 @@ Supported filters:
 
 ### Budgets
 
-| Method | Endpoint               | Description       |
-| ------ | ---------------------- | ----------------- |
-| POST   | `/api/v1/budgets`      | Create a budget   |
-| GET    | `/api/v1/budgets`      | Retrieve budgets  |
-| GET    | `/api/v1/budgets/{id}` | Retrieve a budget |
-| PUT    | `/api/v1/budgets/{id}` | Update a budget   |
-| DELETE | `/api/v1/budgets/{id}` | Delete a budget   |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/budgets` | Create a budget |
+| GET | `/api/v1/budgets` | Retrieve budgets |
+| GET | `/api/v1/budgets/{id}` | Retrieve a budget |
+| PUT | `/api/v1/budgets/{id}` | Update a budget |
+| DELETE | `/api/v1/budgets/{id}` | Delete a budget |
 
 Supported filters:
 
@@ -357,9 +347,9 @@ Supported filters:
 
 ### Dashboard
 
-| Method | Endpoint                                      | Description                        |
-| ------ | --------------------------------------------- | ---------------------------------- |
-| GET    | `/api/v1/dashboard?month={month}&year={year}` | Retrieve monthly financial summary |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/dashboard?month={month}&year={year}` | Retrieve monthly financial summary |
 
 ### Pagination and Sorting
 
@@ -379,13 +369,15 @@ GET /api/v1/expenses?startDate=2026-12-01&endDate=2026-12-31&categoryId=1&page=0
 
 Supported pagination parameters:
 
-| Parameter | Description                 |
-| --------- | --------------------------- |
-| `page`    | Zero-based page number      |
-| `size`    | Number of records per page  |
-| `sort`    | Property and sort direction |
+| Parameter | Description |
+|---|---|
+| `page` | Zero-based page number |
+| `size` | Number of records per page |
+| `sort` | Property and sort direction |
 
 The application applies pagination limits and validates permitted sorting fields.
+
+For detailed endpoint documentation, see [API Documentation](docs/api-documentation.md).
 
 ---
 
@@ -427,11 +419,12 @@ The actual `data` and `errors` fields depend on the endpoint and response type.
 
 Security is an important part of Finora's backend architecture.
 
-Current security mechanisms include:
+Implemented security mechanisms include:
 
 - JWT-based authentication.
 - Spring Security filter chain.
 - Stateless session management.
+- BCrypt password hashing.
 - Protected application endpoints.
 - User-scoped database queries.
 - Request validation.
@@ -449,6 +442,8 @@ app.jwt.secret=${FINORA_JWT_SECRET}
 ```
 
 Never commit real credentials, signing secrets, database passwords, or production tokens.
+
+For vulnerability reporting instructions, see [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -526,6 +521,8 @@ http://localhost:8081
 
 Flyway manages database migrations during application startup.
 
+For more configuration details, see [Setup and Configuration](docs/setup-and-configuration.md).
+
 ---
 
 ## Running Tests
@@ -550,23 +547,44 @@ The automated test suite is currently limited. Additional service, repository, a
 
 ---
 
+## Technical Documentation
+
+Detailed project documentation is available in the `docs/` directory.
+
+| Document | Description |
+|---|---|
+| [Architecture](docs/architecture.md) | Application layers, request flow, and design |
+| [Database Schema](docs/database-schema.md) | Entities, relationships, and data integrity |
+| [API Documentation](docs/api-documentation.md) | REST endpoints, filtering, and responses |
+| [Setup and Configuration](docs/setup-and-configuration.md) | Local installation and environment configuration |
+
+---
+
 ## Open-Source Development
 
-Finora is intended to evolve as an open-source backend engineering project.
+Finora is maintained as an open-source backend engineering project.
 
-The repository is being prepared to follow established open-source development and security practices.
+The repository includes documentation to support project usage, contribution, and responsible security reporting.
+
+### Repository Guidelines
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Community expectations.
+- [SECURITY.md](SECURITY.md) — Security vulnerability reporting.
+- [LICENSE](LICENSE) — Open-source licensing terms.
+- [CHANGELOG.md](CHANGELOG.md) — Project change history.
 
 ### OpenSSF Best Practices
 
 Finora aims to work toward the OpenSSF Best Practices Badge.
 
-Assessment:
+Assessment website:
 
-[https://www.bestpractices.dev/](https://www.bestpractices.dev/)
+https://www.bestpractices.dev/
 
-Badge status: Not yet claimed.
+**Badge status:** Not yet claimed.
 
-The project will publish a badge only after it has completed the relevant assessment and earned the corresponding level.
+The project will display a badge only after completing the relevant assessment and earning the corresponding level.
 
 ### OpenSSF Scorecard
 
@@ -581,41 +599,33 @@ OpenSSF Scorecard can be used to evaluate repository security practices, includi
 
 Project:
 
-[https://github.com/ossf/scorecard](https://github.com/ossf/scorecard)
-
-### GitHub Community Standards
-
-The repository is intended to adopt the following community documents:
-
-- `CONTRIBUTING.md` — Contribution guidelines.
-- `CODE_OF_CONDUCT.md` — Community expectations.
-- `SECURITY.md` — Security vulnerability reporting.
-- `LICENSE` — Open-source licensing terms.
-
-These documents should be added and maintained as part of the project's open-source readiness work.
+https://github.com/ossf/scorecard
 
 ---
 
 ## Development Roadmap
 
-| Area                               | Status      |
-| ---------------------------------- | ----------- |
-| User registration and login        | Implemented |
-| JWT authentication                 | Implemented |
-| Global exception handling          | Implemented |
-| Standardized API responses         | Implemented |
-| Income management                  | Implemented |
-| Expense management                 | Implemented |
-| Category management                | Implemented |
-| Income source management           | Implemented |
-| Budget management                  | Implemented |
-| Database integrity and ownership   | Implemented |
+| Area | Status |
+|---|---|
+| User registration and login | Implemented |
+| JWT authentication | Implemented |
+| Global exception handling | Implemented |
+| Standardized API responses | Implemented |
+| Income management | Implemented |
+| Expense management | Implemented |
+| Category management | Implemented |
+| Income source management | Implemented |
+| Budget management | Implemented |
+| Database integrity and ownership | Implemented |
 | Pagination, sorting, and filtering | Implemented |
-| Dashboard calculations             | Implemented |
-| Expanded automated testing         | Planned     |
-| API documentation with OpenAPI     | Planned     |
-| Open-source contribution documents | Planned     |
-| OpenSSF Best Practices assessment  | Planned     |
+| Dashboard calculations | Implemented |
+| Project documentation | Added |
+| Expanded automated testing | Planned |
+| API documentation with OpenAPI | Planned |
+| GitHub Actions CI workflow | Planned |
+| Dependabot configuration | Planned |
+| OpenSSF Best Practices assessment | Planned |
+| OpenSSF Scorecard integration | Planned |
 
 Status reflects the current development stage and may change as the project evolves.
 
@@ -623,7 +633,7 @@ Status reflects the current development stage and may change as the project evol
 
 ## Contributing
 
-Contributions, suggestions, and bug reports are welcome as the repository's contribution guidelines are established.
+Contributions, suggestions, and bug reports are welcome.
 
 Before contributing:
 
@@ -634,15 +644,7 @@ Before contributing:
 5. Include relevant tests when contributing new functionality or fixing bugs.
 6. Submit a pull request with a clear description of the changes.
 
-Please review the repository's contribution and security policies when they are published.
-
----
-
-## Security Vulnerabilities
-
-Do not disclose security vulnerabilities through public issues.
-
-Please use GitHub's private vulnerability reporting mechanism if enabled for this repository. A dedicated `SECURITY.md` will document the supported reporting process.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the project's [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
@@ -650,8 +652,10 @@ Please use GitHub's private vulnerability reporting mechanism if enabled for thi
 
 Copyright 2026 Naveens K
 
-Licensed under the Apache License, Version 2.0.
-See the [LICENSE](LICENSE) file for details.
+Finora is licensed under the Apache License, Version 2.0.
+
+See the [LICENSE](LICENSE) file for the complete license terms.
+
 ---
 
 ## Author
@@ -664,6 +668,10 @@ Project Repository: [Finora](https://github.com/NAVEENS-K/finora)
 
 ---
 
-\<p align="center">   Built with Java and Spring Boot. \</p>
+<p align="center">
+  Built with Java and Spring Boot.
+</p>
 
-\<p align="center">   \<strong>Finora — Bringing structure to personal finance.\</strong> \</p>
+<p align="center">
+  <strong>Finora — Bringing structure to personal finance.</strong>
+</p>
