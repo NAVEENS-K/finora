@@ -13,33 +13,44 @@ Security updates are provided for the latest version of Finora.
 
 If you discover a security vulnerability in Finora, please report it responsibly.
 
-**Do not disclose vulnerabilities publicly through GitHub Issues.**
+**Do not disclose security vulnerabilities publicly through GitHub Issues, Pull Requests, or Discussions.**
 
-Instead, contact the project maintainer through GitHub:
+Use GitHub's Private Vulnerability Reporting feature:
 
-- GitHub: https://github.com/NAVEENS-K
+1. Open the [Finora repository](https://github.com/NAVEENS-K/finora).
+2. Navigate to the **Security** tab.
+3. Select **Report a vulnerability**.
+4. Submit your report privately.
+
+Reports submitted through this process are visible only to authorized repository maintainers.
+
+### Information to Include
 
 When reporting a vulnerability, include:
 
 - A clear description of the vulnerability.
 - Steps to reproduce the issue.
-- Potential impact.
+- Potential security impact.
 - Relevant logs or screenshots, if applicable.
-- Any suggested fixes, if available.
+- Suggested fixes, if available.
+
+Please do not include real user passwords, JWT secrets, access tokens, or other sensitive personal information in vulnerability reports.
 
 ## Response Process
 
-The maintainer will:
+The project maintainer will:
 
-1. Review the vulnerability report.
+1. Review the submitted vulnerability report.
 2. Attempt to reproduce and assess the issue.
 3. Determine its severity and potential impact.
-4. Work on an appropriate fix.
-5. Release an update when the issue is resolved.
+4. Develop an appropriate fix.
+5. Release an update after the issue is resolved.
+
+The reporter will be kept informed of relevant progress when possible.
 
 ## Security Best Practices
 
-Finora follows these security practices:
+Finora incorporates the following security practices:
 
 - JWT-based authentication.
 - Password hashing rather than plaintext password storage.
@@ -48,4 +59,8 @@ Finora follows these security practices:
 - Input validation.
 - Database integrity constraints.
 
-Please do not include passwords, JWT secrets, access tokens, or other sensitive information in public reports.
+## Responsible Disclosure
+
+Please allow the project maintainer reasonable time to investigate and address reported vulnerabilities before making technical details publicly available.
+
+Thank you for helping keep Finora and its users secure.
