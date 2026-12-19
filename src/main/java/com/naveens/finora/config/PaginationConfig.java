@@ -7,7 +7,7 @@ import org.springframework.data.web.config.PageableHandlerMethodArgumentResolver
 @Configuration
 public class PaginationConfig {
     @Bean
-    public PageableHandlerMethodArgumentResolverCustomizer PageableCustomizer(){
+    public PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer(){
         return resolver -> {
             resolver.setMaxPageSize(50);
             resolver.setFallbackPageable(

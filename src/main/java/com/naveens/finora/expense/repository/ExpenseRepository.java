@@ -1,6 +1,7 @@
 package com.naveens.finora.expense.repository;
 
 import com.naveens.finora.expense.entity.Expense;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -63,5 +64,25 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("categoryId") Long categoryId,
             Pageable pageable
     );
-
+    @Query("""
+            SELECT COALESCE(SUM(e.amount), 0)
+            FROM Expense e 
+            WHERE e.user.id = :userId
+            AND e.expenseDate BETWEEN :startDate AND :endDate
+            AND EXISTS (
+                SELECT b.id
+                FROM Budget b
+                WHERE b.user.id = :userId
+                AND b.category.id = e.category.id
+                AND b.month = :month
+                AND b.year = :year
+            )
+            """)
+BigDecimal getTotalBudgetedExpense(
+            @Param("userId") Long userId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("month") Integer month,
+            @Param("year") Integer year
+            );
 }

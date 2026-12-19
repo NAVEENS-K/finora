@@ -16,7 +16,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -32,7 +33,6 @@ public class DashboardService {
         return currentUserService.getCurrentUser();
     }
 
-    @Transactional(readOnly = true)
     private List<CategoryExpenseResponseDto> getCategoryExpenseSummary(
             User user,
             LocalDate startDate,
@@ -40,47 +40,44 @@ public class DashboardService {
             Integer month,
             Integer year
     ){
-        List<Object[]> results =
-                expenseRepository.getCategoryExpenseSummary(user.getId(), startDate, endDate);
+       List<Budget> budgets =
+               budgetRepository.findAllByUserIdAndMonthAndYear(user.getId(), month, year);
+       List<Object[]> expenseResults =
+               expenseRepository.getCategoryExpenseSummary(
+                       user.getId(), startDate, endDate
+               );
 
-        return results.stream()
-                .map(result -> {
+       Map<Long, Object[]> expenseMap = expenseResults.stream()
+               .collect(Collectors.toMap(
+                       result -> (Long) result[0],
+                       result-> result
+               ));
 
-                    Long categoryId = (Long) result[0];
-                    String categoryName = (String) result[1];
-                    BigDecimal totalSpent = (BigDecimal) result[2];
+       return budgets.stream()
+               .map(budget -> {
+                   Long categoryId = budget.getCategory().getId();
+                   String categoryName = budget.getCategory().getName();
 
-                    Optional<Budget> budget =
-                            budgetRepository.findByUserIdAndCategoryIdAndMonthAndYear(
-                                    user.getId(),
-                                    categoryId,
-                                    month,
-                                    year
-                            );
+                   Object[] expense = expenseMap.get(categoryId);
 
-                    BigDecimal budgetAmount = null;
-                    BigDecimal remainingAmount = null;
-                    BigDecimal budgetUsagePercentage = null;
+                   BigDecimal totalSpent = expense != null ? (BigDecimal) expense[2]: BigDecimal.ZERO;
 
-                    if(budget.isPresent()){
-                        budgetAmount = budget.get().getAmount();
+                   BigDecimal budgetAmount = budget.getAmount();
 
-                        remainingAmount = budgetAmount.subtract(totalSpent);
+                   BigDecimal remainingAmount = budgetAmount.subtract(totalSpent);
 
-                        if(budgetAmount.compareTo(BigDecimal.ZERO)>0){
-                            budgetUsagePercentage = totalSpent.divide(budgetAmount, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
-                        }
-                    }
+                   BigDecimal budgetUsagePercentage = budgetAmount.compareTo(BigDecimal.ZERO)>0
+                           ? totalSpent.divide(budgetAmount, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)) : BigDecimal.ZERO;
 
-                    return CategoryExpenseResponseDto.builder()
-                            .categoryId(categoryId)
-                            .CategoryName(categoryName)
-                            .totalSpent(totalSpent)
-                            .budgetAmount(budgetAmount)
-                            .remainingAmount(remainingAmount)
-                            .budgetUsagePercentage(budgetUsagePercentage)
-                            .build();
-                        }).toList();
+                   return CategoryExpenseResponseDto.builder()
+                           .categoryId(categoryId)
+                           .CategoryName(categoryName)
+                           .totalSpent(totalSpent)
+                           .budgetAmount(budgetAmount)
+                           .remainingAmount(remainingAmount)
+                           .budgetUsagePercentage(budgetUsagePercentage)
+                           .build();
+               }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -112,8 +109,8 @@ public class DashboardService {
         BigDecimal remainingBudget = null;
 
         if(totalBudget.compareTo(BigDecimal.ZERO)> 0){
-            totalBudgetSpent = totalExpense;
-            remainingBudget = totalBudget.subtract(totalExpense);
+            totalBudgetSpent = expenseRepository.getTotalBudgetedExpense(user.getId(), startDate, endDate, month, year);
+            remainingBudget = totalBudget.subtract(totalBudgetSpent);
         }else{
             totalBudget = null;
         }

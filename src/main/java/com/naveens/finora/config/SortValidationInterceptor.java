@@ -45,7 +45,7 @@ public class SortValidationInterceptor  implements HandlerInterceptor {
             String[] parts = sortParameter.split(",");
 
             if(parts.length > 2){
-                throw new InvalidSortParameterException("Invalid sort formet. Use field, asc or field, desc.");
+                throw new InvalidSortParameterException("Invalid sort format. Use field, asc or field, desc.");
             }
 
             String field = parts[0].trim();

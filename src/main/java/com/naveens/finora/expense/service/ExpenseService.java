@@ -33,7 +33,6 @@ public class ExpenseService {
         return currentUserService.getCurrentUser();
     }
 
-    @Transactional
     private Category resolveCategory(User user, Long categoryId){
         if(categoryId!=null){
             return categoryRepository.findByIdAndUserId(categoryId, user.getId())
@@ -75,7 +74,7 @@ public class ExpenseService {
     ){
 
         if(startDate != null && endDate != null && startDate.isAfter(endDate)){
-            throw new InvalidDateRangeException("Start data cannot be after end date.");
+            throw new InvalidDateRangeException("Start date cannot be after end date.");
         }
         Long userId = currentUserService.getCurrentUser().getId();
 
