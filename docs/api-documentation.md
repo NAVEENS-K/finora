@@ -19,6 +19,8 @@ The API supports:
 http://localhost:8081/api/v1
 ```
 
+All request and response bodies use JSON unless otherwise specified.
+
 ## 2. Authentication
 
 Finora uses JWT-based authentication.
@@ -29,6 +31,60 @@ Authentication endpoints are publicly accessible. All other application endpoint
 |---|---|---|---|
 | POST | `/auth/register` | Register a new user | Public |
 | POST | `/auth/login` | Authenticate a user | Public |
+
+### Register User
+
+**Request**
+
+```http
+POST /auth/register
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "currency": "INR"
+}
+```
+
+Validation:
+- Name is required and cannot exceed 100 characters.
+- Email is required and must be valid.
+- Email cannot exceed 255 characters.
+- Password must contain between 8 and 255 characters.
+- Currency is required.
+
+Supported currencies: `INR`, `USD`, `EUR`, `GBP`, `AED`.
+
+### Login User
+
+**Request**
+
+```http
+POST /auth/login
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+### Login Response Data
+
+```json
+{
+  "userId": 1,
+  "email": "john@example.com",
+  "name": "John Doe",
+  "token": "JWT_TOKEN"
+}
+```
 
 For protected endpoints, include the JWT in the request header:
 
@@ -48,6 +104,29 @@ Base path: `/categories`
 | PUT | `/categories/{id}` | Update a category |
 | DELETE | `/categories/{id}` | Delete a category |
 
+### Create or Update Category
+
+```json
+{
+  "name": "Food",
+  "description": "Food and grocery expenses"
+}
+```
+
+Validation:
+- Name is required and cannot exceed 100 characters.
+- Description cannot exceed 255 characters.
+
+### Category Response Data
+
+```json
+{
+  "id": 1,
+  "name": "Food",
+  "description": "Food and grocery expenses"
+}
+```
+
 Category records belong to the authenticated user. Categories referenced by dependent records cannot be deleted.
 
 ## 4. Income Source APIs
@@ -62,6 +141,29 @@ Base path: `/income_sources`
 | PUT | `/income_sources/{id}` | Update an income source |
 | DELETE | `/income_sources/{id}` | Delete an income source |
 
+### Create or Update Income Source
+
+```json
+{
+  "name": "Salary",
+  "description": "Monthly employment income"
+}
+```
+
+Validation:
+- Name is required and cannot exceed 100 characters.
+- Description cannot exceed 255 characters.
+
+### Income Source Response Data
+
+```json
+{
+  "id": 1,
+  "name": "Salary",
+  "description": "Monthly employment income"
+}
+```
+
 Income sources belong to the authenticated user. Income sources referenced by income records cannot be deleted.
 
 ## 5. Expense APIs
@@ -75,6 +177,36 @@ Base path: `/expenses`
 | GET | `/expenses/{id}` | Retrieve an expense by ID |
 | PUT | `/expenses/{id}` | Update an expense |
 | DELETE | `/expenses/{id}` | Delete an expense |
+
+### Create or Update Expense
+
+```json
+{
+  "amount": 500.00,
+  "description": "Grocery shopping",
+  "expenseDate": "2026-12-19",
+  "categoryId": 1
+}
+```
+
+Validation:
+- Amount is required and must be greater than zero.
+- Description cannot exceed 255 characters.
+- Expense date is required.
+- Category ID is optional.
+
+### Expense Response Data
+
+```json
+{
+  "id": 1,
+  "amount": 500.00,
+  "description": "Grocery shopping",
+  "expenseDate": "2026-12-19",
+  "categoryId": 1,
+  "categoryName": "Food"
+}
+```
 
 ### Expense Filtering
 
@@ -112,6 +244,36 @@ Base path: `/incomes`
 | PUT | `/incomes/{id}` | Update income |
 | DELETE | `/incomes/{id}` | Delete income |
 
+### Create or Update Income
+
+```json
+{
+  "amount": 45000.00,
+  "description": "Monthly salary",
+  "receivedDate": "2026-12-01",
+  "incomeSourceId": 1
+}
+```
+
+Validation:
+- Amount is required and must be greater than zero.
+- Description cannot exceed 255 characters.
+- Received date is required.
+- Income source ID is required.
+
+### Income Response Data
+
+```json
+{
+  "id": 1,
+  "amount": 45000.00,
+  "description": "Monthly salary",
+  "receivedDate": "2026-12-01",
+  "incomeSourceId": 1,
+  "incomeSourceName": "Salary"
+}
+```
+
 ### Income Filtering
 
 | Parameter | Description |
@@ -145,6 +307,36 @@ Base path: `/budgets`
 | GET | `/budgets/{id}` | Retrieve a budget by ID |
 | PUT | `/budgets/{id}` | Update a budget |
 | DELETE | `/budgets/{id}` | Delete a budget |
+
+### Create or Update Budget
+
+```json
+{
+  "amount": 10000.00,
+  "month": 12,
+  "year": 2026,
+  "categoryId": 1
+}
+```
+
+Validation:
+- Amount is required and must be greater than zero.
+- Month is required and must be between 1 and 12.
+- Year is required and must be greater than zero.
+- Category ID is required.
+
+### Budget Response Data
+
+```json
+{
+  "id": 1,
+  "amount": 10000.00,
+  "month": 12,
+  "year": 2026,
+  "categoryId": 1,
+  "categoryName": "Food"
+}
+```
 
 ### Budget Filtering
 
@@ -187,6 +379,32 @@ Example:
 GET /dashboard?month=12&year=2026
 ```
 
+### Dashboard Response Data
+
+```json
+{
+  "month": 12,
+  "year": 2026,
+  "totalIncome": 45000.00,
+  "totalExpense": 15000.00,
+  "savings": 30000.00,
+  "savingsRate": 66.67,
+  "totalBudget": 20000.00,
+  "totalBudgetSpent": 8000.00,
+  "remainingBudget": 12000.00,
+  "categoryExpenses": [
+    {
+      "categoryId": 1,
+      "categoryName": "Food",
+      "totalSpent": 8000.00,
+      "budgetAmount": 10000.00,
+      "remainingAmount": 2000.00,
+      "budgetUsagePercentage": 80.00
+    }
+  ]
+}
+```
+
 The dashboard provides:
 - Total income
 - Total expenses
@@ -196,6 +414,8 @@ The dashboard provides:
 - Total budget spent
 - Remaining budget
 - Category-wise spending summary
+
+The values above are illustrative examples of the response structure.
 
 ## 9. Pagination and Sorting
 
@@ -248,6 +468,8 @@ Finora uses a consistent response structure.
 ```
 
 Actual messages and data structures depend on the endpoint and response type.
+
+The request and response examples above show the `data` payload. The common API response wrapper surrounds that payload.
 
 ## 11. Security
 
