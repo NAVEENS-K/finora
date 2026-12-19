@@ -1,10 +1,17 @@
-# Finora – API Documentation
+# Finora — API Documentation
 
 ## 1. Overview
 
-Finora provides RESTful APIs for managing personal financial information.
+Finora provides REST APIs for managing personal financial information.
 
-The API supports user authentication, expense management, income management, budget management, and financial dashboard calculations.
+The API supports:
+- User authentication
+- Category management
+- Income source management
+- Expense management
+- Income management
+- Budget management
+- Financial dashboard calculations
 
 **Base URL**
 
@@ -16,27 +23,48 @@ http://localhost:8081/api/v1
 
 Finora uses JWT-based authentication.
 
-Authentication endpoints are publicly accessible. Protected endpoints require a valid JWT.
+Authentication endpoints are publicly accessible. All other application endpoints require authentication.
 
-### Register User
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/auth/register` | Register a new user | Public |
+| POST | `/auth/login` | Authenticate a user | Public |
 
-**Endpoint:** `POST /auth/register`
-
-Registers a new user account.
-
-### Login User
-
-**Endpoint:** `POST /auth/login`
-
-Authenticates an existing user and provides a JWT.
-
-For protected endpoints, include the token in the request header:
+For protected endpoints, include the JWT in the request header:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-## 3. Expense APIs
+## 3. Category APIs
+
+Base path: `/categories`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/categories` | Create a category |
+| GET | `/categories` | Retrieve all categories |
+| GET | `/categories/{id}` | Retrieve a category by ID |
+| PUT | `/categories/{id}` | Update a category |
+| DELETE | `/categories/{id}` | Delete a category |
+
+Category records belong to the authenticated user. Categories referenced by dependent records cannot be deleted.
+
+## 4. Income Source APIs
+
+Base path: `/income_sources`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/income_sources` | Create an income source |
+| GET | `/income_sources` | Retrieve all income sources |
+| GET | `/income_sources/{id}` | Retrieve an income source by ID |
+| PUT | `/income_sources/{id}` | Update an income source |
+| DELETE | `/income_sources/{id}` | Delete an income source |
+
+Income sources belong to the authenticated user. Income sources referenced by income records cannot be deleted.
+
+## 5. Expense APIs
 
 Base path: `/expenses`
 
@@ -56,25 +84,30 @@ The expense listing endpoint supports:
 |---|---|
 | `startDate` | Filter expenses from a date |
 | `endDate` | Filter expenses until a date |
-| `categoryId` | Filter by category |
-| `page` | Page number |
+| `categoryId` | Filter expenses by category |
+| `page` | Zero-based page number |
 | `size` | Number of records per page |
-| `sort` | Sorting field and direction |
+| `sort` | Sorting property and direction |
 
 Example:
 
 ```http
-GET /expenses?startDate=2026-01-01&endDate=2026-01-31&page=0&size=10
+GET /expenses?startDate=2026-12-01&endDate=2026-12-31&categoryId=1&page=0&size=10
 ```
 
-## 4. Income APIs
+Default pagination:
+- Page: `0`
+- Size: `10`
+- Sort: `expenseDate,desc`
+
+## 6. Income APIs
 
 Base path: `/incomes`
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/incomes` | Create income |
-| GET | `/incomes` | Retrieve incomes |
+| GET | `/incomes` | Retrieve income records |
 | GET | `/incomes/{id}` | Retrieve income by ID |
 | PUT | `/incomes/{id}` | Update income |
 | DELETE | `/incomes/{id}` | Delete income |
@@ -86,17 +119,22 @@ Base path: `/incomes`
 | `startDate` | Filter income from a date |
 | `endDate` | Filter income until a date |
 | `incomeSourceId` | Filter by income source |
-| `page` | Page number |
+| `page` | Zero-based page number |
 | `size` | Number of records per page |
-| `sort` | Sorting field and direction |
+| `sort` | Sorting property and direction |
 
 Example:
 
 ```http
-GET /incomes?startDate=2026-01-01&endDate=2026-01-31&page=0&size=10
+GET /incomes?startDate=2026-12-01&endDate=2026-12-31&incomeSourceId=1&page=0&size=10
 ```
 
-## 5. Budget APIs
+Default pagination:
+- Page: `0`
+- Size: `10`
+- Sort: `receivedDate,desc`
+
+## 7. Budget APIs
 
 Base path: `/budgets`
 
@@ -104,7 +142,7 @@ Base path: `/budgets`
 |---|---|---|
 | POST | `/budgets` | Create a budget |
 | GET | `/budgets` | Retrieve budgets |
-| GET | `/budgets/{id}` | Retrieve budget by ID |
+| GET | `/budgets/{id}` | Retrieve a budget by ID |
 | PUT | `/budgets/{id}` | Update a budget |
 | DELETE | `/budgets/{id}` | Delete a budget |
 
@@ -115,30 +153,33 @@ Base path: `/budgets`
 | `year` | Filter by year |
 | `month` | Filter by month |
 | `categoryId` | Filter by category |
-| `page` | Page number |
+| `page` | Zero-based page number |
 | `size` | Number of records per page |
-| `sort` | Sorting field and direction |
+| `sort` | Sorting property and direction |
 
 Example:
 
 ```http
-GET /budgets?year=2026&month=12&page=0&size=10
+GET /budgets?year=2026&month=12&categoryId=1&page=0&size=10
 ```
 
-## 6. Dashboard API
+Default pagination:
+- Page: `0`
+- Size: `10`
+- Sort: `year,desc`
+
+## 8. Dashboard API
 
 ### Retrieve Monthly Dashboard
 
 **Endpoint:** `GET /dashboard`
 
-Calculates financial summaries for a selected month and year.
-
-Required parameters:
+Required query parameters:
 
 | Parameter | Description |
 |---|---|
-| `month` | Month number (1–12) |
-| `year` | Calendar year |
+| `month` | Month number, from 1 to 12 |
+| `year` | Calendar year greater than zero |
 
 Example:
 
@@ -146,20 +187,19 @@ Example:
 GET /dashboard?month=12&year=2026
 ```
 
-The dashboard provides financial summaries such as:
+The dashboard provides:
+- Total income
+- Total expenses
+- Savings
+- Savings rate
+- Total budget
+- Total budget spent
+- Remaining budget
+- Category-wise spending summary
 
-- Total income.
-- Total expenses.
-- Savings.
-- Savings rate.
-- Total budget.
-- Total budget spent.
-- Remaining budget.
-- Category-wise spending summary.
+## 9. Pagination and Sorting
 
-## 7. Pagination and Sorting
-
-List endpoints support pagination and sorting.
+Expense, income, and budget listing endpoints support pagination and sorting.
 
 Example:
 
@@ -167,13 +207,21 @@ Example:
 GET /expenses?page=0&size=10&sort=expenseDate,desc
 ```
 
-The maximum permitted page size is 50.
+Pagination parameters:
 
-Available sorting fields depend on the endpoint.
+| Parameter | Description |
+|---|---|
+| `page` | Zero-based page number |
+| `size` | Number of records per page |
+| `sort` | Property and sort direction |
 
-## 8. Standard API Response
+The application applies pagination limits and validates permitted sorting fields.
 
-Finora uses a common response structure.
+Category and income-source listing endpoints return lists rather than paginated results.
+
+## 10. Standard API Response
+
+Finora uses a consistent response structure.
 
 ### Successful Response
 
@@ -199,18 +247,19 @@ Finora uses a common response structure.
 }
 ```
 
-Actual messages and data structures depend on the endpoint and error condition.
+Actual messages and data structures depend on the endpoint and response type.
 
-## 9. Security
+## 11. Security
 
 - Authentication is required for protected endpoints.
-- JWT tokens are sent using the Authorization header.
+- JWT tokens are sent through the Authorization header.
 - Financial records are scoped to the authenticated user.
-- Users cannot access financial records belonging to other users.
+- Users cannot access records belonging to other users.
+- Request validation is applied to incoming data.
 
-## 10. API Versioning
+## 12. API Versioning
 
-All API endpoints use the `/api/v1` prefix.
+All application endpoints use the `/api/v1` prefix.
 
 This provides a versioning boundary for future API changes.
 
