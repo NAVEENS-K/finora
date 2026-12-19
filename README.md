@@ -215,7 +215,7 @@ finora/
 │   │   │       ├── user/
 │   │   │       ├── category/
 │   │   │       ├── income/
-│   │   │       ├── income_source/
+│   │   │       ├── incomeSource/
 │   │   │       ├── expense/
 │   │   │       ├── budget/
 │   │   │       ├── dashboard/
@@ -231,6 +231,7 @@ finora/
 │   └── test/
 │       └── java/
 │
+├── .env.example
 ├── .gitignore
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
@@ -297,6 +298,26 @@ All application endpoints use the `/api/v1` prefix.
 | POST | `/api/v1/auth/register` | Register a user | Public |
 | POST | `/api/v1/auth/login` | Authenticate a user | Public |
 
+### Categories
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/categories` | Create a category |
+| GET | `/api/v1/categories` | Retrieve categories |
+| GET | `/api/v1/categories/{id}` | Retrieve a category |
+| PUT | `/api/v1/categories/{id}` | Update a category |
+| DELETE | `/api/v1/categories/{id}` | Delete a category |
+
+### Income Sources
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/income_sources` | Create an income source |
+| GET | `/api/v1/income_sources` | Retrieve income sources |
+| GET | `/api/v1/income_sources/{id}` | Retrieve an income source |
+| PUT | `/api/v1/income_sources/{id}` | Update an income source |
+| DELETE | `/api/v1/income_sources/{id}` | Delete an income source |
+
 ### Expenses
 
 | Method | Endpoint | Description |
@@ -308,7 +329,6 @@ All application endpoints use the `/api/v1` prefix.
 | DELETE | `/api/v1/expenses/{id}` | Delete an expense |
 
 Supported filters:
-
 - `startDate`
 - `endDate`
 - `categoryId`
@@ -324,7 +344,6 @@ Supported filters:
 | DELETE | `/api/v1/incomes/{id}` | Delete an income record |
 
 Supported filters:
-
 - `startDate`
 - `endDate`
 - `incomeSourceId`
@@ -340,7 +359,6 @@ Supported filters:
 | DELETE | `/api/v1/budgets/{id}` | Delete a budget |
 
 Supported filters:
-
 - `year`
 - `month`
 - `categoryId`
@@ -484,7 +502,21 @@ Use a dedicated database user with appropriate permissions rather than a product
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file in the project root.
+Create your local `.env` file by copying the example file provided in the repository.
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux / macOS:**
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and configure your database credentials and JWT secret:
 
 ```properties
 DB_URL=jdbc:mysql://localhost:3306/finora
@@ -495,9 +527,7 @@ FINORA_JWT_SECRET=your_base64_encoded_jwt_secret
 
 Generate a cryptographically secure Base64 secret appropriate for the application's HMAC signing algorithm. Keep the actual secret private.
 
-The `.env` file is excluded from Git.
-
-Refer to `.env.example` if available.
+The `.env` file is excluded from Git. Never commit it or share its contents publicly.
 
 ### 4. Run the Application
 
