@@ -1,7 +1,6 @@
 package com.naveens.finora.income.repository;
 
 import com.naveens.finora.income.entity.Income;
-import com.naveens.finora.incomeSource.entity.IncomeSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,4 +31,20 @@ public interface IncomeRepository extends JpaRepository<Income,Long> {
 Page<Income> findByUserId(Long userId, Pageable pageable);
 Optional<Income> findByIdAndUserId(Long id, Long userId);
 boolean existsByIncomeSourceId(Long incomeSourceId);
+
+@Query("""
+        SELECT i FROM Income i
+        WHERE i.user.id = :userId
+        AND (:startDate IS NULL OR i.receivedDate >= :startDate)
+        AND (:endDate IS NULL OR i.receivedDate <= :endDate)
+        AND (:incomeSourceId IS NULL OR i.incomeSource.id = :incomeSourceId)
+        """)
+Page<Income> findFilteredIncomes(
+        @Param("userId") Long userId,
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate,
+        @Param("incomeSourceId") Long incomeSourceId,
+        Pageable pageable
+);
+
 }

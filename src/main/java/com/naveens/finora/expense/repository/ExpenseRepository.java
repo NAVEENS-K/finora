@@ -49,4 +49,19 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     boolean existsByCategoryId(Long categoryId);
 
+    @Query("""
+            SELECT e FROM Expense e
+            WHERE e.user.id = :userId
+            AND (:startDate IS NULL OR e.expenseDate >= :startDate)
+            AND (:endDate IS NULL OR e.expenseDate <= :endDate)
+            AND (:categoryId IS NULL OR e.category.id = :categoryId)
+            """)
+    Page<Expense> findFilteredExpenses(
+            @Param("userId") Long userId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("categoryId") Long categoryId,
+            Pageable pageable
+    );
+
 }

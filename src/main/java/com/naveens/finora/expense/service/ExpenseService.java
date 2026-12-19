@@ -6,6 +6,7 @@ import com.naveens.finora.category.entity.Category;
 import com.naveens.finora.category.repository.CategoryRepository;
 import com.naveens.finora.exception.CategoryNotFoundException;
 import com.naveens.finora.exception.ExpenseNotFoundException;
+import com.naveens.finora.exception.InvalidDateRangeException;
 import com.naveens.finora.expense.dto.request.CreateExpenseRequestDto;
 import com.naveens.finora.expense.dto.response.ExpenseResponseDto;
 import com.naveens.finora.expense.entity.Expense;
@@ -17,6 +18,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -62,12 +65,27 @@ public class ExpenseService {
         return expenseMapper.toResponse(savedExpense);
     }
 
-    @Transactional(readOnly = true)
-    public Page<ExpenseResponseDto> getAllExpenses(Pageable pageable){
-        User user = getCurrentUser();
 
-        Page<Expense> expenses =
-                expenseRepository.findByUserId(user.getId(), pageable);
+    @Transactional( readOnly = true)
+    public Page<ExpenseResponseDto> getAllExpenses(
+            LocalDate startDate,
+            LocalDate endDate,
+            Long categoryId,
+            Pageable pageable
+    ){
+
+        if(startDate != null && endDate != null && startDate.isAfter(endDate)){
+            throw new InvalidDateRangeException("Start data cannot be after end date.");
+        }
+        Long userId = currentUserService.getCurrentUser().getId();
+
+        Page<Expense> expenses = expenseRepository.findFilteredExpenses(
+                userId,
+                startDate,
+                endDate,
+                categoryId,
+                pageable
+        );
 
         return expenses.map(expenseMapper::toResponse);
     }

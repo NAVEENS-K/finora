@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/budgets")
+@RequestMapping("/api/v1/budgets")
 @RequiredArgsConstructor
 public class BudgetController {
     private final BudgetService budgetService;
@@ -42,6 +42,9 @@ public class BudgetController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<BudgetResponseDto>>> getAllBudgets(
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Long categoryId,
             @PageableDefault(
                     page = 0,
                     size = 10,
@@ -49,7 +52,7 @@ public class BudgetController {
                     direction = Sort.Direction.DESC
             ) Pageable pageable
     ){
-        Page<BudgetResponseDto> budgets = budgetService.getAllBudgets(pageable);
+        Page<BudgetResponseDto> budgets = budgetService.getAllBudgets(year, month, categoryId, pageable);
 
         ApiResponse<Page<BudgetResponseDto>> response =
                 ApiResponse.<Page<BudgetResponseDto>>builder()

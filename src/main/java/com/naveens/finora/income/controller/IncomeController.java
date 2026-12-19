@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/v1/incomes")
 public class IncomeController {
@@ -43,7 +45,10 @@ public class IncomeController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<IncomeResponseDto>>> getPageableIncomes(
+    public ResponseEntity<ApiResponse<Page<IncomeResponseDto>>> getAllIncomes(
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) Long incomeSourceId,
             @PageableDefault(
                     page = 0,
                     size = 10,
@@ -51,7 +56,7 @@ public class IncomeController {
                     direction = Sort.Direction.DESC
             )
             Pageable pageable){
-        Page<IncomeResponseDto> incomes = incomeService.getAll(pageable);
+        Page<IncomeResponseDto> incomes = incomeService.getAllIncomes(startDate,endDate,incomeSourceId,pageable);
 
         ApiResponse<Page<IncomeResponseDto>> response =
                 ApiResponse.<Page<IncomeResponseDto>>builder()

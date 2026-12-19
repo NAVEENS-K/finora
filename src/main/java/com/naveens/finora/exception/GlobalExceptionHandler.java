@@ -177,6 +177,27 @@ public class GlobalExceptionHandler {
                 .body(buildErrorResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(InvalidSortParameterException.class)
+    private ResponseEntity<ApiResponse<Void>> handleInvalidSortParameterException(InvalidSortParameterException e){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidDateRangeException.class)
+    private ResponseEntity<ApiResponse<Void>> handleInvalidDateRangeException(InvalidDateRangeException e){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidBudgetFilterException.class)
+    private ResponseEntity<ApiResponse<Void>> handleInvalidBudgetFilterException(InvalidBudgetFilterException e){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorResponse(e.getMessage()));
+    }
+
     private ApiResponse<Void> buildErrorResponse(String message){
         return ApiResponse.<Void>builder()
                 .success(false)

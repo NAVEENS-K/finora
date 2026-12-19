@@ -15,8 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
-@RequestMapping("/api/expenses")
+@RequestMapping("/api/v1/expenses")
 @RequiredArgsConstructor
 public class ExpenseController {
     private final ExpenseService expenseService;
@@ -41,7 +43,10 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<ExpenseResponseDto>>> getPageableExpense(
+    public ResponseEntity<ApiResponse<Page<ExpenseResponseDto>>> getAllExpenses(
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) Long categoryId,
             @PageableDefault(
                     page = 0,
                     size = 10,
@@ -49,7 +54,7 @@ public class ExpenseController {
                     direction = Sort.Direction.DESC
             ) Pageable pageable
     ){
-        Page<ExpenseResponseDto> expenses = expenseService.getAllExpenses(pageable);
+        Page<ExpenseResponseDto> expenses = expenseService.getAllExpenses(startDate, endDate, categoryId, pageable);
 
         ApiResponse<Page<ExpenseResponseDto>> response =
         ApiResponse.<Page<ExpenseResponseDto>>builder()

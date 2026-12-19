@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/income_sources")
+@RequestMapping("/api/v1/income_sources")
 public class IncomeSourceController {
     private final IncomeSourceService incomeSourceService;
 

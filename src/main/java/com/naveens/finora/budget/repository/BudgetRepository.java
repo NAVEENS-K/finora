@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -38,4 +39,19 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
     boolean existsByUserIdAndCategoryIdAndMonthAndYearAndIdNot(Long userId, Long CategoryId, Integer month, Integer year, Long id);
 
     boolean existsByCategoryId(Long categoryId);
+
+    @Query("""
+            SELECT b FROM Budget b
+            WHERE b.user.id = :userId
+            AND (:year IS NULL OR b.year = :year)
+            AND (:month IS NULL OR b.month = :month)
+            AND (:categoryId IS NULL OR b.category.id = :categoryId)
+            """)
+    Page<Budget> findFilterBudgets(
+            @Param("userId") Long userId,
+            @Param("year") Integer year,
+            @Param("month") Integer month,
+            @Param("categoryId") Long categoryId,
+            Pageable pageable
+    );
 }

@@ -4,6 +4,7 @@ package com.naveens.finora.income.service;
 import com.naveens.finora.auth.service.CurrentUserService;
 import com.naveens.finora.exception.IncomeNotFoundException;
 import com.naveens.finora.exception.IncomeSourceNotFoundException;
+import com.naveens.finora.exception.InvalidDateRangeException;
 import com.naveens.finora.income.dto.request.CreateIncomeRequestDto;
 import com.naveens.finora.income.dto.response.IncomeResponseDto;
 import com.naveens.finora.income.entity.Income;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 
 @Service
 public class IncomeService {
@@ -53,12 +56,19 @@ public class IncomeService {
     }
 
     @Transactional(readOnly = true)
-    public Page<IncomeResponseDto> getAll(Pageable pageable){
-        User user = getCurrentUser();
+    public Page<IncomeResponseDto> getAllIncomes(
+            LocalDate startDate,
+            LocalDate endDate,
+            Long incomeSourceId,
+            Pageable pageable){
 
-        Page<Income> incomes = incomeRepository.findByUserId(user.getId(), pageable);
+            if(startDate != null && endDate != null && startDate.isAfter(endDate)){
+                throw new InvalidDateRangeException("Start date cannot be after end date.");
+            }
 
-        return incomes.map(incomeMapper::toResponse);
+        Long userId = getCurrentUser().getId();
+
+        return incomeRepository.findFilteredIncomes(userId, startDate,endDate, incomeSourceId,pageable).map(incomeMapper::toResponse);
     }
 
     @Transactional(readOnly = true)

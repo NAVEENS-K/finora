@@ -12,6 +12,7 @@ import com.naveens.finora.category.repository.CategoryRepository;
 import com.naveens.finora.exception.BudgetAlreadyExistsException;
 import com.naveens.finora.exception.BudgetNotFoundException;
 import com.naveens.finora.exception.CategoryNotFoundException;
+import com.naveens.finora.exception.InvalidBudgetFilterException;
 import com.naveens.finora.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -55,12 +56,26 @@ public class BudgetService {
     }
 
     @Transactional(readOnly = true)
-    public Page<BudgetResponseDto> getAllBudgets(Pageable pageable){
+    public Page<BudgetResponseDto> getAllBudgets(
+            Integer year,
+            Integer month,
+            Long categoryId,
+            Pageable pageable){
+        if(year != null && year < 2000){
+            throw new InvalidBudgetFilterException(
+                    "Year must be 2000 or later."
+            );
+        }
+
+        if(month != null && (month < 1 || month > 12)){
+            throw new InvalidBudgetFilterException(
+                    "Month must be between 1 to 12."
+            );
+        }
+
         User user = getCurrentUser();
 
-        Page<Budget> budgets = budgetRepository.findByUserId(user.getId(), pageable);
-
-        return budgets.map(budgetMapper::toResponse);
+        return budgetRepository.findFilterBudgets(user.getId(), year, month, categoryId,pageable).map(budgetMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
